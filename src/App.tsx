@@ -1,76 +1,89 @@
 import { sdk } from "@farcaster/miniapp-sdk";
-import { useEffect } from "react";
-import { useAccount, useConnect, useSignMessage } from "wagmi";
+import { useEffect, useState } from "react";
 
 function App() {
+  const [count, setCount] = useState(0);
+
   useEffect(() => {
     // important, never remove this sdk init
     sdk.actions.ready();
   }, []);
 
+  const incrementCount = () => {
+    setCount((prev) => prev + 1);
+  };
+
   return (
-    <div className="p-5 max-w-2xl mx-auto min-h-screen flex flex-col items-center justify-center gap-8">
-      <h1 className="text-4xl md:text-5xl text-center font-bold bg-gradient-to-r from-blue-500 to-purple-600 bg-clip-text text-transparent">
-        Vibes Engineering Template
-      </h1>
-      <p className="text-lg text-center opacity-80 text-gray-300">Ready to launch 🚀</p>
-      <div className="bg-gray-800 p-6 rounded-lg shadow-xl">
-        <ConnectMenu />
+    <div className="min-h-screen bg-black text-green-400 flex flex-col items-center justify-center p-4 font-mono relative overflow-hidden">
+      {/* Matrix-style background pattern */}
+      <div className="fixed inset-0 opacity-10 pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-b from-green-900/20 via-transparent to-green-900/20" />
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: `
+              linear-gradient(90deg, rgba(0, 255, 0, 0.1) 1px, transparent 1px),
+              linear-gradient(rgba(0, 255, 0, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: "20px 20px",
+          }}
+        />
       </div>
-    </div>
-  );
-}
 
-function ConnectMenu() {
-  const { isConnected, address } = useAccount();
-  const { connect, connectors } = useConnect();
+      {/* Main content */}
+      <div className="relative z-10 text-center space-y-12">
+        {/* Counter display */}
+        <div className="space-y-6">
+          <div className="text-6xl md:text-8xl lg:text-9xl font-bold tracking-wider text-green-300 drop-shadow-2xl">
+            <span className="animate-pulse">{count.toLocaleString()}</span>
+          </div>
+          <div className="text-lg md:text-xl text-green-500 uppercase tracking-widest opacity-80">System Counter</div>
+        </div>
 
-  if (isConnected) {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="text-sm text-gray-400">Connected account:</div>
-        <div className="text-xs font-mono bg-gray-900 p-2 rounded break-all">{address}</div>
-        <SignButton />
+        {/* Increment button */}
+        <button
+          type="button"
+          onClick={incrementCount}
+          className="group relative px-8 py-4 text-lg md:text-xl font-bold uppercase tracking-wider
+                   bg-gradient-to-r from-green-800 to-green-700
+                   border-2 border-green-400
+                   text-green-100
+                   hover:from-green-700 hover:to-green-600
+                   hover:border-green-300 hover:text-white
+                   active:scale-95
+                   transition-all duration-200
+                   shadow-lg hover:shadow-green-400/25
+                   backdrop-blur-sm"
+          style={{
+            clipPath: "polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%)",
+          }}
+        >
+          <span className="relative z-10">Increase</span>
+          <div className="absolute inset-0 bg-green-400/20 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+        </button>
+
+        {/* Decorative elements */}
+        <div className="flex items-center justify-center space-x-4 text-green-600 text-sm">
+          <div className="w-8 h-px bg-green-600" />
+          <span className="uppercase tracking-widest">Neural Interface Active</span>
+          <div className="w-8 h-px bg-green-600" />
+        </div>
       </div>
-    );
-  }
 
-  return (
-    <button
-      type="button"
-      onClick={() => connect({ connector: connectors[0] })}
-      className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold"
-    >
-      Connect
-    </button>
-  );
-}
-
-function SignButton() {
-  const { signMessage, isPending, data, error } = useSignMessage();
-
-  return (
-    <div className="flex flex-col gap-4">
-      <button
-        type="button"
-        onClick={() => signMessage({ message: "hello world" })}
-        disabled={isPending}
-        className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:bg-gray-600 disabled:cursor-not-allowed transition-colors"
-      >
-        {isPending ? "Signing..." : "Sign message"}
-      </button>
-      {data && (
-        <div className="mt-2">
-          <div className="text-sm text-green-400 mb-1">Signature</div>
-          <div className="text-xs font-mono bg-gray-900 p-2 rounded break-all">{data}</div>
+      {/* Corner decorations */}
+      <div className="fixed top-4 left-4 text-green-600 text-xs">
+        <div className="space-y-1">
+          <div>[SYSTEM ONLINE]</div>
+          <div>COUNT: {count}</div>
         </div>
-      )}
-      {error && (
-        <div className="mt-2">
-          <div className="text-sm text-red-400 mb-1">Error</div>
-          <div className="text-xs bg-red-900/20 border border-red-500 p-2 rounded">{error.message}</div>
+      </div>
+
+      <div className="fixed bottom-4 right-4 text-green-600 text-xs">
+        <div className="text-right space-y-1">
+          <div>STATUS: OPERATIONAL</div>
+          <div>[MATRIX v2.1]</div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
